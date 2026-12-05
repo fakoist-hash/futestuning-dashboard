@@ -1,4 +1,4 @@
-# Fűtéstuning Dashboard · 0.7.0
+# Fűtéstuning Dashboard · 0.8.0
 
 Három meglévő Home Assistant oldal: **Főoldal → Kazánház → Helyiségek**. A HACS erőforrás továbbra is `dist/futestuning-dashboard.js`; az Otthon kártya változatlanul része a csomagnak.
 
@@ -7,7 +7,7 @@ Három meglévő Home Assistant oldal: **Főoldal → Kazánház → Helyiségek
 - Tíz helyiség, teljes csempeszín: szürke = nincs hőigény, piros = fűtésjelzés, zöld = hőigény, de a működés feltétele nem teljesül. Hiányzó adat külön állapot.
 - Két radiátoros szobák: közös és radiátoronkénti célértékállítás, azonnali kért érték, sorba rendezett parancsok és elmaradt visszajelzés jelzése. SONOFF TRV kézi `heat` módja állítható; az automatikus programot nem írja át észrevétlenül.
 - A három TECH kör Aktív/Inaktív állapota és jóváhagyott TECH kapcsolója. Hiányzó állapotnál nincs feltételezett működés. A MINI-D és a szivattyú kézzel nem kapcsolható a rajzról.
-- TECH szivattyú-visszajelzés adható meg `pump_feedback_entities: {1: ..., 2: ..., 3: ...}` alatt. Enélkül a padló MINI-D + puffer ≥30 °C, a radiátor MINI-D + puffer ≥35 °C alapján **becsült**; a pince működését nem találjuk ki. A forgó jel és a nyilak nem áramlásmérés.
+- TECH szivattyú-visszajelzés adható meg `pump_feedback_entities: {1: ..., 2: ..., 3: ...}` alatt. Enélkül a padló MINI-D + puffer ≥30 °C, a radiátor MINI-D + puffer ≥35 °C alapján **becsült**; a pince MINI-D + TECH KF-hőmérséklet és a beállított indulási küszöb alapján becsült, ha az adatok elérhetők. A forgó jel és a nyilak nem áramlásmérés.
 - Nappali: padló és konvektor külön állapot, bármelyik fűtésjelzése esetén piros csempe.
 - Hozzáépítés: két külön 10 W-os sablonérzékelő, mindkét irányban 5 s késleltetés, adathiány-kezelés. A két köri szivattyú és a töltőszivattyú animációja ugyanazt a visszajelzést követi. Egy működő kör elég a töltőszivattyú jelzéséhez. Csak kijelzés.
 - Négy Gree klíma heti időprogramja, külön HA-csomaggal. A szerkesztő nem küld közvetlen indítási parancsot; a program a HA-ban fut, az iPad nélkül is.
@@ -25,12 +25,19 @@ A Főoldal **Diagnosztika és előzmények** gombja a meglévő HA History/Recor
 
 A MINI-D BE-idő **hőigényidő, nem tényleges szivattyúüzemóra**. Az indulásszám sem motorindulásszám. A hőigényóra/fokóra nem energiahatásfok. Hőenergia-mérő nélkül nem számolunk fiktív kWh-t. Szél- és napsugárzás-korrekció, prediktív vezérlés és automatikus anomália-beavatkozás nincs: ehhez igazolt forrás és kalibrált referencia kell.
 
-Kültéri forrás: `outdoor_entity` explicit beállítás, enélkül egyetlen érvényes kültéri TECH szenzor, végül a meglévő `weather.forecast_otthon` (vagy `weather_entity`) aktuális hőmérséklet-attribútuma. Nem használ előrejelzést történeti mérésként. A szolgáltatás helyszínét **Tokodaltáróra** az élő HA-ban ellenőrizni kell. Csak Celsius-adatot fogadunk el; a hibás -203 °C kiesik.
+Kültéri forrás (fejléc és diagnosztika): explicit `outdoor_entity`, enélkül `sensor.futestuning_weather_outdoor_temperature`, majd `weather_entity` vagy `weather.forecast_home` / `weather.forecast_otthon`, végül egyetlen érvényes kültéri TECH szenzor. A dedikált szenzor kiesésekor nincs automatikus történeti forrásváltás. A telepített HA-csomagban a forrás `weather.forecast_home`. Nem használ előrejelzést történeti mérésként. A szolgáltatás helyszínét **Tokodaltáróra** az élő HA-ban ellenőrizni kell. Csak Celsius-adatot fogadunk el; a hibás -203 °C kiesik.
+
+## Nyitott éles ellenőrzések
+
+- HMV: a hőmérséklet nem kapcsolási állapot. A HMV-jel vizsgálata gomb a valódi TECH állapotjel azonosítására szolgál; közvetlen visszajelzés hiányában nincs igazolt animáció.
+- TECH fő szivattyúk: a becslés nem motor-visszajelzés; a tényleges entitások még azonosítandók.
+- Gree és elektromos TECH csomag: az élő HA telepítés és működés ellenőrzendő. eWeLink nincs automatikusan összekötve.
+- Teljes böngészős CI siker és élő HA ellenőrzés szükséges a stabil kiadás elfogadásához.
 
 ## Frissítés a meglévő HA-ban
 
 1. Teljes HA-mentés, a működő dashboard konfigurációjának és a jelenlegi csomagoknak külön mentése.
-2. A HACS meglévő tárolójának frissítése/újraletöltése. A fejlécben **0.7.0** legyen. A HACS a HA YAML-csomagokat és a nézetsorrendet nem telepíti automatikusan.
+2. A HACS meglévő tárolójának frissítése/újraletöltése. A fejlécben **0.8.0** legyen. A HACS a HA YAML-csomagokat és a nézetsorrendet nem telepíti automatikusan.
 3. Csak a már meglévő Fűtéstuning dashboardot módosítsuk. Az `examples/dashboard.yaml` a sorrend és a kártyák referenciája; más dashboardot nem kell létrehozni vagy felülírni.
 4. A szükséges csomagokat a meglévő `homeassistant: packages:` include alá, ütközésmentesen illesszük. Konfigurációellenőrzés után a megfelelő újratöltés/újraindítás. Meglévő segédértékeket ne töröljünk.
 5. Az érzékelők, klímaprogramok és TECH-scriptek élő állapotát, valamint a Recorder válaszát ellenőrizzük. Az alábbi automatikus tesztek nem bizonyítják a fizikai rendszer működését.
