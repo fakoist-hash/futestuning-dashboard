@@ -1,6 +1,37 @@
 const fs=require('fs'),assert=require('assert');
 (async()=>{const chromium=require('playwright').chromium;const opts={headless:true,...(process.env.FT_CHROMIUM_PATH?{executablePath:process.env.FT_CHROMIUM_PATH}:{}),args:['--no-sandbox']};
 const b=await chromium.launch(opts),p=await b.newPage();await p.route('http://fixture.test/**',r=>r.fulfill({contentType:'text/html',body:'<body style="margin:0;background:#001321"><futestuning-card></futestuning-card></body>'}));await p.goto('http://fixture.test/futes/fooldal');await p.addScriptTag({content:fs.readFileSync('dist/futestuning-dashboard.js','utf8')});await p.evaluate(()=>{window.calls=[];window.c=document.querySelector('futestuning-card');c.setConfig({view:'home'});const states={};const st=(id,state,attributes={})=>states[id]={state,attributes};st(DATA.buffer,'58');st(DATA.alert,'off');TECH_CIRCUIT_ENABLE.forEach(id=>st(id,'on'));DATA.circuits.forEach((x,i)=>{st(x[1],[28,27.3,23.8][i]+'');st(x[2],[50,35,50][i]+'',{min:10,max:80,step:1});st(x[3],i===2?'off':'on')});DATA.rooms.forEach((r,i)=>{if(r[2])st(r[2],(21+i*.1)+'');(ROOM_EXTRAS[r[1]]?.climates||[r[3]]).filter(Boolean).forEach(id=>st(id,'heat',{current_temperature:21,temperature:22,min_temp:5,max_temp:30,target_temp_step:.5,hvac_action:i%2?'idle':'heating',preset_modes:['eco','comfort','sleep','away'],preset_mode:'comfort'}))});Object.values(ROOM_EXTRAS).forEach(x=>{if(x.ac)st(x.ac,'cool',{temperature:23,current_temperature:22,hvac_modes:['off','heat','cool','auto'],fan_modes:['auto','low','high'],fan_mode:'auto',min_temp:16,max_temp:30})});st(BOILER.switch,'on');st(BOILER.power,'0');window.h={states,callService:async(...a)=>{calls.push(a)}};c.hass=h});fs.mkdirSync('test-results',{recursive:true});
+ // HA 2026.12.2: short verified entity IDs replace unavailable legacy aliases.
+ await p.evaluate(async()=>{
+  const saved=JSON.stringify(h.states),cfg={...c.cfg},start=calls.length;
+  const expected=[19,23,22.5,15,23,13,13];
+  const pairs=Object.entries(ROOM_TRV_ALIASES);
+  for(const [i,[old,id]] of pairs.entries()){
+   h.states[id]={state:'heat',attributes:{...h.states[old].attributes,temperature:expected[i],hvac_action:'heating',hvac_modes:['heat','auto','off']}};
+   h.states[old].state='unavailable';
+  }
+  c.setConfig({view:'rooms'});c.hass=h;
+  for(const [i,[old,id]] of pairs.entries()){
+   const room=DATA.rooms.find(r=>(ROOM_EXTRAS[r[1]]?.climates||[r[3]]).includes(old));
+   if(!c.roomControlIds(room).includes(id)||!c.roomTarget(room).includes(c.temp(expected[i]))||!c.isTrv(id)||!c.canAdjust(id)||c.allowedClimate(old)||c.roomDemand(room)!==true)throw Error('Verified alias '+id);
+   if(!c.shadowRoot.querySelector('[data-room="'+room[1]+'"]').textContent.includes(c.temp(expected[i])))throw Error('Rendered target '+id);
+  }
+  const [old,id]=pairs[0],r=DATA.rooms[0];
+  h.states[old].state='heat';if(c.roomControlIds(r)[0]!==id)throw Error('Canonical alias priority');
+  h.states[id].state='auto';if(c.canAdjust(id))throw Error('Auto mode must not be overwritten');
+  h.states[id].state='heat';await c.service('climate','set_temperature',{entity_id:old,temperature:20});if(calls.length!==start)throw Error('Duplicate alias write');
+  c.adjustTile(r[1],1);await c.temperatureRequests.get(id).tail;
+  if(calls.length!==start+1||calls.at(-1)[2].entity_id!==id||calls.at(-1)[2].temperature!==19.5)throw Error('Short alias write');
+  for(const [key,req] of c.temperatureRequests||[])c.clearTemperatureRequest(key,req);
+  h.states[id].state='unavailable';if(c.roomControlIds(r)[0]!==old)throw Error('Legacy fallback');
+  h.states[old].state='unavailable';h.states['climate.greta_radiator_other']={state:'heat',attributes:{temperature:30}};
+  if(c.roomTarget(r)!=='—'||c.roomDemand(r)!==null||c.adjustableRoomIds(r).length||c.allowedClimate('climate.greta_radiator_other'))throw Error('Unsafe cross-device fallback');
+  const multi=DATA.rooms.find(r=>r[1]==='Flóra háló'),ids=c.roomControlIds(multi);
+  h.states[ids[1]].state='unavailable';if(c.adjustableRoomIds(multi).length!==1||c.roomControlIds(multi).length!==2)throw Error('Partial multi-TRV');
+  for(const room of DATA.rooms.filter(r=>!r[3]))if(c.roomControlIds(room).length||c.roomTarget(room)!=='—')throw Error('Unverified room mapping');
+  h.states=JSON.parse(saved);calls.splice(start);c.setConfig(cfg);c.hass=h;
+ });
+
 await p.evaluate(()=>{const r=DATA.rooms.find(r=>c.isLivingRoom(r)),floor=DATA.circuits[1][3],rad=DATA.circuits[2][3],before=JSON.stringify(h.states),cfg={...c.cfg},count=calls.length;
 for(const f of ['on','off','unavailable'])for(const d of ['on','off','unavailable'])for(const temp of ['29.9','30','34.9','35','unknown']){
  h.states[floor].state=f;h.states[rad].state=d;h.states[DATA.buffer].state=temp;
