@@ -1,4 +1,4 @@
-# Fűtéstuning Dashboard · 0.8.1
+# Fűtéstuning Dashboard · 0.8.2
 
 Három meglévő Home Assistant oldal: **Főoldal → Kazánház → Helyiségek**. A HACS erőforrás továbbra is `dist/futestuning-dashboard.js`; az Otthon kártya változatlanul része a csomagnak.
 
@@ -45,7 +45,7 @@ Kültéri forrás (fejléc és diagnosztika): explicit `outdoor_entity`, enélk�
 ## Frissítés a meglévő HA-ban
 
 1. Teljes HA-mentés, a működő dashboard konfigurációjának és a jelenlegi csomagoknak külön mentése.
-2. A HACS meglévő tárolójának frissítése/újraletöltése. A fejlécben **0.8.1** legyen. A HACS a HA YAML-csomagokat és a nézetsorrendet nem telepíti automatikusan.
+2. A HACS meglévő tárolójának frissítése/újraletöltése. A fejlécben **0.8.2** legyen. A HACS a HA YAML-csomagokat és a nézetsorrendet nem telepíti automatikusan.
 3. Csak a már meglévő Fűtéstuning dashboardot módosítsuk. Az `examples/dashboard.yaml` a sorrend és a kártyák referenciája; más dashboardot nem kell létrehozni vagy felülírni.
 4. A szükséges csomagokat a meglévő `homeassistant: packages:` include alá, ütközésmentesen illesszük. Konfigurációellenőrzés után a megfelelő újratöltés/újraindítás. Meglévő segédértékeket ne töröljünk.
 5. Az érzékelők, klímaprogramok és TECH-scriptek élő állapotát, valamint a Recorder válaszát ellenőrizzük. Az alábbi automatikus tesztek nem bizonyítják a fizikai rendszer működését.
@@ -76,6 +76,8 @@ Python: PyYAML, Jinja2. Böngésző: Playwright 1.56.1 + Chromium; helyi telepí
 
 Mentési ág a munka előtt: `backup/before-completion-2026-11-18`, commit `560d672175cf70110c7be75b5b2fb6e50f01a991`. Ez forrásmentés, nem élő HA backup.
 
-## 0.8.2 fejlesztési jelölt – SONOFF adatforrások
+## 0.8.2 – SONOFF adatforrások
 
 A hét TRV pontos szenzortöve a hosszú climate azonosítóból származik. Aktuális célérték: current_target_temperature; hőigény: work_state (0/1); mód: work_mode (0 kézi, 1 fagyvédelem, 2 auto). openPercent beállítás, nem fizikai visszajelzés. A szenzoros célérték elsődleges; eltérő climate célértéknél az írás tiltott. A hosszú climate előnyben, ha szenzoros adat és megfelelő vezérlés elérhető. A rövid entitás csak az explicit páron belüli tartalék. Az NSPanel Pro Central Heating nincs a SonoffLAN SPEC_NSP entitáslistájában; célértékei nem helyettesíthetők HA segédértékekkel. A közös MINI-D jel körszintű becslés, nem helyiségi vagy TECH visszajelzés. A négy jelzőrelé hozzárendelése nincs igazolva, nem használjuk. Élő HA teszt szükséges.
+
+NSPanel Pro: a gyártó 4.9.0 firmware-től a helyi webportálon Central Heating konfigurációt dokumentál. https://sonoff.tech/blogs/news/sonoff-nspanel-pro-version-update-information-and-faq . A helyi API zónasémája és kétirányú írása még nem igazolt; a panelt és jeleneteket nem módosítjuk. A v0.6.15 és v0.8.0 forrása sem rendelt fűtési célértéket az öt TRV nélküli helyiséghez.
