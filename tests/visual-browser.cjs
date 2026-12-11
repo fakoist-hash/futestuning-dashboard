@@ -43,7 +43,7 @@ const b=await chromium.launch(opts),p=await b.newPage();await p.route('http://fi
    if(!c.shadowRoot.querySelector('[data-room="'+room[1]+'"]').textContent.includes(c.temp(expected[i])))throw Error('Rendered target '+id);
   }
   const [old,id]=pairs[0],r=DATA.rooms[0];
-  h.states[old].state='heat';if(c.roomControlIds(r)[0]!==id)throw Error('Canonical alias priority');
+  h.states[old].state='heat';h.states[old].attributes.temperature=expected[0];if(c.roomControlIds(r)[0]!==id)throw Error('Canonical alias priority');
   // Actual historical short entity has no hvac_action, only heat/off modes.
   delete h.states[id].attributes.hvac_action;
   h.states[old].attributes.hvac_action='idle';
