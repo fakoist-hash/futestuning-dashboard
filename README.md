@@ -75,3 +75,7 @@ node tests/visual-browser.cjs
 Python: PyYAML, Jinja2. Böngésző: Playwright 1.56.1 + Chromium; helyi telepített Chromiumhoz `FT_CHROMIUM_PATH` adható. A GitHub Actions mindezt végrehajtja. A képernyőképek **tesztadatok**, nem otthoni állapotképek. A csomagteszt a tényleges YAML-t futtatja szimulált állapot-/szolgáltatásmodellben; nem teljes HA konfigurációellenőrzés.
 
 Mentési ág a munka előtt: `backup/before-completion-2026-11-18`, commit `560d672175cf70110c7be75b5b2fb6e50f01a991`. Ez forrásmentés, nem élő HA backup.
+
+## 0.8.2 fejlesztési jelölt – SONOFF adatforrások
+
+A hét TRV pontos szenzortöve a hosszú climate azonosítóból származik. Aktuális célérték: current_target_temperature; hőigény: work_state (0/1); mód: work_mode (0 kézi, 1 fagyvédelem, 2 auto). openPercent beállítás, nem fizikai visszajelzés. A szenzoros célérték elsődleges; eltérő climate célértéknél az írás tiltott. A hosszú climate előnyben, ha szenzoros adat és megfelelő vezérlés elérhető. A rövid entitás csak az explicit páron belüli tartalék. Az NSPanel Pro Central Heating nincs a SonoffLAN SPEC_NSP entitáslistájában; célértékei nem helyettesíthetők HA segédértékekkel. A közös MINI-D jel körszintű becslés, nem helyiségi vagy TECH visszajelzés. A négy jelzőrelé hozzárendelése nincs igazolva, nem használjuk. Élő HA teszt szükséges.

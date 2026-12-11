@@ -1,6 +1,32 @@
 const fs=require('fs'),assert=require('assert');
 (async()=>{const chromium=require('playwright').chromium;const opts={headless:true,...(process.env.FT_CHROMIUM_PATH?{executablePath:process.env.FT_CHROMIUM_PATH}:{}),args:['--no-sandbox']};
 const b=await chromium.launch(opts),p=await b.newPage();await p.route('http://fixture.test/**',r=>r.fulfill({contentType:'text/html',body:'<body style="margin:0;background:#001321"><futestuning-card></futestuning-card></body>'}));await p.goto('http://fixture.test/futes/fooldal');await p.addScriptTag({content:fs.readFileSync('dist/futestuning-dashboard.js','utf8')});await p.evaluate(()=>{window.calls=[];window.c=document.querySelector('futestuning-card');c.setConfig({view:'home'});const states={};const st=(id,state,attributes={})=>states[id]={state,attributes};st(DATA.buffer,'58');st(DATA.alert,'off');TECH_CIRCUIT_ENABLE.forEach(id=>st(id,'on'));DATA.circuits.forEach((x,i)=>{st(x[1],[28,27.3,23.8][i]+'');st(x[2],[50,35,50][i]+'',{min:10,max:80,step:1});st(x[3],i===2?'off':'on')});DATA.rooms.forEach((r,i)=>{if(r[2])st(r[2],(21+i*.1)+'');(ROOM_EXTRAS[r[1]]?.climates||[r[3]]).filter(Boolean).forEach(id=>st(id,'heat',{current_temperature:21,temperature:22,min_temp:5,max_temp:30,target_temp_step:.5,hvac_action:i%2?'idle':'heating',preset_modes:['eco','comfort','sleep','away'],preset_mode:'comfort'}))});Object.values(ROOM_EXTRAS).forEach(x=>{if(x.ac)st(x.ac,'cool',{temperature:23,current_temperature:22,hvac_modes:['off','heat','cool','auto'],fan_modes:['auto','low','high'],fan_mode:'auto',min_temp:16,max_temp:30})});st(BOILER.switch,'on');st(BOILER.power,'0');window.h={states,callService:async(...a)=>{calls.push(a)}};c.hass=h});fs.mkdirSync('test-results',{recursive:true});
+ await p.evaluate(async()=>{
+  const saved=JSON.stringify(h.states),cfg={...c.cfg},start=calls.length;
+  const vals=[[22,21.5,0],[22.3,23,1],[22.3,23,1],[20.8,19,0],[23.1,23,0],[12.8,13,0],[12.8,13,0]];
+  for(const [i,[old,short]] of Object.entries(ROOM_TRV_ALIASES).entries()){
+   const [temp,target,work]=vals[i];
+   for(const [suffix,value] of Object.entries({temperature:temp,current_target_temperature:target,manual_target_temperature:target,work_state:work,work_mode:0,valve_opening:100}))h.states[c.trvSensor(old,suffix)]={state:String(value)};
+   h.states[old]={state:'heat',attributes:{temperature:target,current_temperature:temp,supported_features:1,hvac_modes:['heat','off','auto'],target_temp_step:.5}};
+   h.states[short]={state:'heat',attributes:{...h.states[old].attributes}};
+   if(c.resolveRoomTrv(old)!==old||c.heatState(old)!==!!work||c.trvTarget(short)!==target||!c.canAdjust(old))throw Error('Live fixture '+old);
+   h.states[old].state='unavailable';
+   if(c.resolveRoomTrv(old)!==short||!c.canAdjust(short))throw Error('Offline fallback '+old);
+   h.states[short].attributes.temperature=target+1;
+   if(c.canAdjust(short)||c.trvTarget(short)!==target)throw Error('Conflict '+old);
+   h.states[short].state='unavailable';
+   if(c.trvTarget(old)!==target||c.heatState(old)!==!!work)throw Error('Sensor only '+old);
+   h.states[old].state='heat';h.states[short].state='heat';h.states[short].attributes.temperature=target;
+   if(c.resolveRoomTrv(old)!==old)throw Error('Online return '+old);
+   h.states[c.trvSensor(old,'work_mode')].state='2';if(c.canAdjust(old))throw Error('Auto guard '+old);
+   h.states[c.trvSensor(old,'work_mode')].state='0';
+  }
+  for(const [name,id] of Object.entries(ROOM_THERMOMETERS))h.states[id]={state:'24.2'};
+  const garage=DATA.rooms.find(r=>r[1]==='Garázs');h.states[ROOM_THERMOMETERS.Garázs].state='unavailable';h.states[garage[2]].state='unavailable';if(c.roomCurrent(garage)!==c.temp(12.8))throw Error('Garage fallback');
+  if(c.roomCurrent(DATA.rooms[0])!==c.temp(24.2)||c.num(false)!==null||c.num('0')!==0)throw Error('Numeric or thermometer priority');
+  h.states=JSON.parse(saved);calls.splice(start);c.setConfig(cfg);c.hass=h;
+ });
+
  // HA 2026.12.2: short verified entity IDs replace unavailable legacy aliases.
  await p.evaluate(async()=>{
   const saved=JSON.stringify(h.states),cfg={...c.cfg},start=calls.length;
