@@ -18,6 +18,14 @@ const b=await chromium.launch(opts),p=await b.newPage();await p.route('http://fi
   }
   const [old,id]=pairs[0],r=DATA.rooms[0];
   h.states[old].state='heat';if(c.roomControlIds(r)[0]!==id)throw Error('Canonical alias priority');
+  // Actual historical short entity has no hvac_action, only heat/off modes.
+  delete h.states[id].attributes.hvac_action;
+  h.states[old].attributes.hvac_action='idle';
+  if(c.roomDemand(r)!==false)throw Error('Known paired demand feedback');
+  h.states[old].state='unavailable';
+  if(c.roomDemand(r)!==null||c.roomAppearance(r)!=='unknown')throw Error('No action must not invent demand');
+  h.states[old].state='heat';h.states[id].attributes.hvac_action='heating';
+
   h.states[id].state='auto';if(c.canAdjust(id))throw Error('Auto mode must not be overwritten');
   h.states[id].state='heat';await c.service('climate','set_temperature',{entity_id:old,temperature:20});if(calls.length!==start)throw Error('Duplicate alias write');
   c.adjustTile(r[1],1);await c.temperatureRequests.get(id).tail;

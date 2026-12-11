@@ -198,7 +198,17 @@ class FutestuningCard extends HTMLElement{
  good(id){const s=this.s(id);return !!s&&!['unknown','unavailable'].includes(s.state)}
  powerLabel(id){const n=this.num(this.s(id)?.state);return n===null?'—':n.toLocaleString('hu-HU')+' W'}
  boilerHeating(){const s=this.s(BOILER.switch)?.state,n=this.num(this.s(BOILER.power)?.state);return s==='off'?false:s==='on'&&n!==null?n>100:null}
- heatState(id){const s=this.s(id);if(!this.good(id))return null;const a=s.attributes?.hvac_action;return a==='heating'?true:['idle','off','cooling','dry','fan','fan_only'].includes(a)?false:null}
+ heatState(id){
+  const legacy=Object.keys(ROOM_TRV_ALIASES).find(key=>ROOM_TRV_ALIASES[key]===id)||id;
+  const candidates=[id,legacy,ROOM_TRV_ALIASES[legacy]].filter(Boolean);
+  for(const candidate of new Set(candidates)){
+   if(!this.good(candidate))continue;
+   const a=this.s(candidate).attributes?.hvac_action;
+   if(a==='heating')return true;
+   if(['idle','off','cooling','dry','fan','fan_only'].includes(a))return false;
+  }
+  return null;
+ }
  roomClimates(r){return this.roomControlIds(r).filter(id=>this.good(id))}
  // Keep SONOFF demand separate from independently observed heating operation.
  radiatorDemand(){const direct='switch.radiator_szivattyu_mini_d_sonoff_10029bc6bf_1';return this.binaryState(this.s(direct)?direct:DATA.circuits[2][3])}

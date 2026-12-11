@@ -5,6 +5,7 @@ Három meglévő Home Assistant oldal: **Főoldal → Kazánház → Helyiségek
 ## 0.8.1 – helyiségi célérték javítása
 
 - A hét igazolt SONOFF radiátor rövid climate azonosítója elsőbbséget élvez; a régi azonosító csak elérhető tartalék. Egy radiátorhoz egyszerre egy aktív hivatkozás tartozik, az írási engedély is ezt követi.
+- A rövid entitás nem feltétlenül ad `hvac_action` attribútumot (a 2026-10-30-i diagnosztikában hiányzott). A hozzá tartozó elérhető régi entitás állapotjelzése használható, de mindkét jel hiányában a hőigény ismeretlen. A rövid entitás csak heat/off módokat közölhet; a natív időprogram állapota ekkor nem igazolható.
 - A kézi `heat` mód korlátozása, a csoportos és egyedi állítás változatlan. Az elérhetetlen eszközök nem kapnak parancsot.
 - Emeleti fürdő, Hanna háló, szülői háló, nappali és lenti garázs: a fűtési célértékhez nincs igazolt climate entitás; a klíma célértéke nem helyettesíti a fűtési termosztátot. Élő diagnosztikai adatok szükségesek.
 - A javítás nem változtatja meg a TECH szivattyú- és keverőszelep-logikát, a grafikai elrendezést vagy a HA YAML-csomagokat. A regressziós teszt szimulált HA-adatokat használ, nem élő telepítést.
