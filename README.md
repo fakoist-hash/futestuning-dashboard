@@ -1,6 +1,13 @@
-# Fűtéstuning Dashboard · 0.8.0
+# Fűtéstuning Dashboard · 0.8.1
 
 Három meglévő Home Assistant oldal: **Főoldal → Kazánház → Helyiségek**. A HACS erőforrás továbbra is `dist/futestuning-dashboard.js`; az Otthon kártya változatlanul része a csomagnak.
+
+## 0.8.1 – helyiségi célérték javítása
+
+- A hét igazolt SONOFF radiátor rövid climate azonosítója elsőbbséget élvez; a régi azonosító csak elérhető tartalék. Egy radiátorhoz egyszerre egy aktív hivatkozás tartozik, az írási engedély is ezt követi.
+- A kézi `heat` mód korlátozása, a csoportos és egyedi állítás változatlan. Az elérhetetlen eszközök nem kapnak parancsot.
+- Emeleti fürdő, Hanna háló, szülői háló, nappali és lenti garázs: a fűtési célértékhez nincs igazolt climate entitás; a klíma célértéke nem helyettesíti a fűtési termosztátot. Élő diagnosztikai adatok szükségesek.
+- A javítás nem változtatja meg a TECH szivattyú- és keverőszelep-logikát, a grafikai elrendezést vagy a HA YAML-csomagokat. A regressziós teszt szimulált HA-adatokat használ, nem élő telepítést.
 
 ## Mi működik a kódban?
 
@@ -37,7 +44,7 @@ Kültéri forrás (fejléc és diagnosztika): explicit `outdoor_entity`, enélk�
 ## Frissítés a meglévő HA-ban
 
 1. Teljes HA-mentés, a működő dashboard konfigurációjának és a jelenlegi csomagoknak külön mentése.
-2. A HACS meglévő tárolójának frissítése/újraletöltése. A fejlécben **0.8.0** legyen. A HACS a HA YAML-csomagokat és a nézetsorrendet nem telepíti automatikusan.
+2. A HACS meglévő tárolójának frissítése/újraletöltése. A fejlécben **0.8.1** legyen. A HACS a HA YAML-csomagokat és a nézetsorrendet nem telepíti automatikusan.
 3. Csak a már meglévő Fűtéstuning dashboardot módosítsuk. Az `examples/dashboard.yaml` a sorrend és a kártyák referenciája; más dashboardot nem kell létrehozni vagy felülírni.
 4. A szükséges csomagokat a meglévő `homeassistant: packages:` include alá, ütközésmentesen illesszük. Konfigurációellenőrzés után a megfelelő újratöltés/újraindítás. Meglévő segédértékeket ne töröljünk.
 5. Az érzékelők, klímaprogramok és TECH-scriptek élő állapotát, valamint a Recorder válaszát ellenőrizzük. Az alábbi automatikus tesztek nem bizonyítják a fizikai rendszer működését.
