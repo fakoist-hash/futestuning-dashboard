@@ -1,5 +1,10 @@
 # Változásjegyzék
 
+## 0.8.3-rc.3
+
+- A Főoldalon a normál TECH indítási küszöbök és a hozzáépítés magyarázatai a meglévő ⓘ ablakba kerültek. A négy összegző csempe kitölti a jobb oldalt. A HMV-adatok az önálló HMV-csempén maradtak.
+- A Kazánházban rövidebbek a hőforrás és a HMV feliratai. A rendszerrajz alatti magyarázat az ⓘ ablakban olvasható. A vezérlés, az adatforrások és az animációk változatlanok.
+
 ## 0.8.3-rc.2
 
 - Mindhárom TECH-kör felismeri a Home Assistant `valvePump` attribútumának `on` és `off` értékeit. A numerikus és szöveges 0/1 továbbra is működik. Hiányzó és érvénytelen jel esetén a kijelzés „Nincs adat” marad.

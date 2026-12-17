@@ -1,8 +1,8 @@
-# Fűtéstuning Dashboard · 0.8.3-rc.2
+# Fűtéstuning Dashboard · 0.8.3-rc.3
 
 Három meglévő Home Assistant oldal: **Főoldal → Kazánház → Helyiségek**. A HACS erőforrás továbbra is `dist/futestuning-dashboard.js`; az Otthon kártya változatlanul része a csomagnak.
 
-## 0.8.3-rc.2 – telepíthető kiadásjelölt
+## 0.8.3-rc.3 – telepíthető kiadásjelölt
 
 A csomag tartalmazza a 0.8.2 SONOFF-javításait és a közvetlen TECH-kijelzést. [Változásjegyzék](CHANGELOG.md). Az éles ellenőrzés még hátravan.
 
@@ -59,7 +59,7 @@ Kültéri forrás (fejléc és diagnosztika): explicit `outdoor_entity`, enélk�
 ## Frissítés a meglévő HA-ban
 
 1. Teljes HA-mentés, a működő dashboard konfigurációjának és a jelenlegi csomagoknak külön mentése.
-2. A kiadásjelölt kipróbálásához a kiválasztott commitból **csak** a `dist/futestuning-dashboard.js` fájlt másoljuk `/config/www/futestuning-dashboard.js` néven a HA-ba. Jegyezzük fel az eredeti erőforrás URL-jét, majd a meglévő JavaScript-modul URL-jét ideiglenesen cseréljük `/local/futestuning-dashboard.js?v=0.8.3-rc.2` értékre. Ne töltsük be kétszer a kártyát. Frissítsük a böngésző gyorsítótárát, ellenőrizzük a **0.8.3-rc.2** fejlécet. Visszaállításhoz állítsuk vissza az eredeti URL-t és töltsük újra az oldalt. HACS-ból akkor frissítsünk, ha a kívánt változat ott már elérhető.
+2. A kiadásjelölt kipróbálásához a kiválasztott commitból **csak** a `dist/futestuning-dashboard.js` fájlt másoljuk `/config/www/futestuning-dashboard.js` néven a HA-ba. Jegyezzük fel az eredeti erőforrás URL-jét, majd a meglévő JavaScript-modul URL-jét ideiglenesen cseréljük `/local/futestuning-dashboard.js?v=0.8.3-rc.3` értékre. Ne töltsük be kétszer a kártyát. Frissítsük a böngésző gyorsítótárát, ellenőrizzük a **0.8.3-rc.3** fejlécet. Visszaállításhoz állítsuk vissza az eredeti URL-t és töltsük újra az oldalt. HACS-ból akkor frissítsünk, ha a kívánt változat ott már elérhető.
 3. Csak a már meglévő Fűtéstuning dashboardot módosítsuk. Az `examples/dashboard.yaml` a sorrend és a kártyák referenciája; más dashboardot nem kell létrehozni vagy felülírni.
 4. Ehhez a TECH-frissítéshez nincs új YAML vagy segédérték. Első telepítéskor a szükséges csomagokat a meglévő `homeassistant: packages:` include alá, ütközésmentesen illesszük. Konfigurációellenőrzés után a megfelelő újratöltés/újraindítás. Meglévő segédértékeket ne töröljünk.
 5. Az érzékelők, klímaprogramok és TECH-scriptek élő állapotát, valamint a Recorder válaszát ellenőrizzük. Az alábbi automatikus tesztek nem bizonyítják a fizikai rendszer működését.

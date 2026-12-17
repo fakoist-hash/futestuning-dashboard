@@ -189,6 +189,7 @@ await p.emulateMedia({reducedMotion:'no-preference'});
 await p.evaluate(()=>{c.setConfig({view:'home'});c.hass=h});
 for(const view of ['home','plant','rooms'])for(const width of [1440,1180,1024,820,390]){await p.setViewportSize({width,height:900});await p.evaluate(v=>{c.setConfig({view:v});c.hass=h},view);const bad=await p.evaluate(()=>[...c.shadowRoot.querySelectorAll('.zone,.summarybox,.dialtext,.preset,.detailhead')].filter(e=>e.scrollWidth>e.clientWidth+3).map(e=>({class:e.className,txt:e.innerText})));assert.deepEqual(bad,[],view+' '+width+' overflow');const overlap=await p.evaluate(()=>[...c.shadowRoot.querySelectorAll('.floor')].some(f=>{const a=f.querySelector('.floorlabel').getBoundingClientRect(),b=f.querySelector('.roomgrid').getBoundingClientRect();return Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2}));assert(!overlap,'floor label overlaps room cards');assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),view+' page overflow '+width);if([1440,1180].includes(width))await p.screenshot({path:`test-results/${view}-${width}.png`,fullPage:true});}
 
+await require('./overview-browser.cjs')(p,assert);
 // Leave room for HA's navigation bar and assert actual content fit, not clipped roots.
 const ipadSizes=[[1024,768],[1112,834],[1180,820],[1024,700],[768,768]];
 for(const view of ['home','plant'])for(const [width,height] of ipadSizes)for(const sidebar of (width===768?[0]:[0,240])){
