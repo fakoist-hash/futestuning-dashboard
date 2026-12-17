@@ -1,6 +1,8 @@
 // Exercise the assembled card with real SVG transforms, not just target attributes.
 module.exports=async function(p,assert){
  await p.evaluate(()=>{
+  for(let i=0;i<3;i++)for(const d of [true,false,null])for(const op of [true,false,null]){const expected=op===null?'unknown':op?(i===1&&d===false?'tempering':'heating'):d===true?'demand':'idle';if(c.homeCircuitAppearance(i,d,op)!==expected)throw Error('Home circuit display '+[i,d,op]);}
+
   c.setConfig({view:'plant'});
   const saved=structuredClone(h.states),count=calls.length;
   const valve=h.states['sensor.wifi_rs_beepitett_szelep_2'];

@@ -1,5 +1,9 @@
 # Változásjegyzék
 
+## 0.8.3-rc.4
+
+- A főoldali TECH körök kijelzését a szivattyúkimenet határozza meg. Hiányzó MINI-D jel esetén kattintható sárga felkiáltójel. A padlófűtés hőigény nélküli működése kék Temperálás állapot. A vezérlés változatlan.
+
 ## 0.8.3-rc.3
 
 - A Főoldalon a normál TECH indítási küszöbök és a hozzáépítés magyarázatai a meglévő ⓘ ablakba kerültek. A négy összegző csempe kitölti a jobb oldalt. A HMV-adatok az önálló HMV-csempén maradtak.
