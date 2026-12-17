@@ -1,0 +1,13 @@
+# Változásjegyzék
+
+## 0.8.3-rc.1
+
+- A három fő TECH-kör szivattyúgrafikája és áramlási nyilai a saját `valvePump` jelüket követik. Megszűnt a hőmérsékletalapú becslés. Az export tartalmazza az attribútumot.
+- A padlófűtés keverőszelepének százaléka és mutatója csak olvasható. Az átmenet újrarajzoláskor is folytatódik.
+- A nappali padlófűtését és konvektorait külön értékeljük. Egyik ág igénye sem párosul a másik ág szivattyújelével.
+- Az iPades megjelenítés igazítása és öt méret böngészős ellenőrzése. Az Otthon 1.0.11 riasztóoldala hiányzó riasztóentitásnál is betöltődik.
+- A HACS-csomag változatlan nevű. [Telepítés és éles ellenőrzés](README.md#frissítés-a-meglévő-ha-ban). A TECH üzemidő és az NSPanel API külön fejlesztés marad.
+
+## 0.8.2
+
+- Hét SONOFF TRV saját célérték-, üzemmód- és hőigényadata, ellenőrzött entitáspárok, írásvédelem eltérő célértéknél.
