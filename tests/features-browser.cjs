@@ -1,13 +1,18 @@
 module.exports=async function(p,assert,fs){
  await p.evaluate(()=>{c.setConfig({view:'home'});TECH_CIRCUIT_ENABLE.forEach(id=>h.states[id]={state:'on'});c.hass=h;calls.length=0});
- // Actual TECH enable state gates both pump rotor and flowing arrows.
+ // The switch is a setting. It must not mask or manufacture the output.
  await p.evaluate(()=>{
   for(let i=0;i<3;i++)for(const active of ['on','off','unavailable']){
-   h.states[TECH_CIRCUIT_ENABLE[i]].state=active;c.cfg.pump_feedback_entities={[i+1]:'binary_sensor.fixture_pump'};h.states['binary_sensor.fixture_pump']={state:'on'};
-   const expected=active==='on'?true:active==='off'?false:null;if(c.pump(i).state!==expected)throw Error('TECH enable gate');
-   if(!c.zone(i).includes(active==='off'?'Inaktív':active==='unavailable'?'Nincs adat':'Aktív'))throw Error('TECH label');
+   h.states[TECH_CIRCUIT_ENABLE[i]].state=active;
+   const sensor=h.states['sensor.wifi_rs_beepitett_szelep_'+(i+1)];
+   for(const value of [0,1]){
+    sensor.attributes.valvePump=value;
+    if(c.pump(i).state!==!!value)throw Error('TECH setting overrode pump');
+    if(!c.zone(i).includes(active==='off'?'Inaktív':active==='unavailable'?'Nincs adat':'Aktív'))throw Error('TECH label');
+   }
    h.states[TECH_CIRCUIT_ENABLE[i]].state='on';
-  }delete c.cfg.pump_feedback_entities;c.hass=h;
+  }
+  c.hass=h;
  });
  p.on('dialog',dialog=>dialog.accept());
  for(let i=0;i<3;i++){
