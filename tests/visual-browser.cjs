@@ -139,16 +139,17 @@ if(calls.length!==count)throw Error('Extension visualization sent a command');h.
 await p.evaluate(()=>{const states=JSON.stringify(h.states),cfg={...c.cfg},count=calls.length;
 c.setConfig({view:'plant'});
 const ids=[1,2,3].map(n=>'sensor.wifi_rs_beepitett_szelep_'+n);
-for(let bits=0;bits<8;bits++){
+// TECH 3.1.0 exposes HA STATE_OFF / STATE_ON rather than the raw controller bits.
+for(const values of [['off','on'],[0,1],['0','1']])for(let bits=0;bits<8;bits++){
  const pattern=ids.map((id,i)=>bits&(1<<i)?1:0);
  pattern.forEach((value,i)=>{
-  h.states[ids[i]].attributes.valvePump=value;
+  h.states[ids[i]].attributes.valvePump=values[value];
   h.states[DATA.circuits[i][3]].state=value?'off':'on';
  });
  c.hass=h;
  for(const [i,value] of pattern.entries()){
   const pump=c.shadowRoot.querySelector('[data-tech-pump="'+(i+1)+'"]');
-  if(pump.querySelector('[data-running]').dataset.running!==String(!!value)||!!pump.querySelector('.pump-spin')!==!!value)throw Error('Rotor '+pattern);
+  if(pump.querySelector('[data-running]').dataset.running!==String(!!value)||!!pump.querySelector('.pump-spin')!==!!value)throw Error('Rotor '+ids[i]+' valvePump='+values[value]+' pattern='+pattern);
  }
  const svg=c.shadowRoot.querySelector('.plant-svg');if([...svg.querySelectorAll('path')].some(x=>/^m[0-9]+ (143|523)/.test(x.getAttribute('d'))))throw Error('Static pipe arrow remains');const expected=pattern.flatMap((v,i)=>v===1?[String(i+1)]:[]),actual=[...svg.querySelectorAll('[data-flow-circuit]')].map(x=>x.dataset.flowCircuit);
  if(JSON.stringify(expected)!==JSON.stringify(actual))throw Error('Flow must follow running pumps '+pattern);
@@ -161,7 +162,7 @@ for(const [i,id] of ids.entries()){
   if(c.pump(i).state!==state||pump.querySelector('[data-running]').dataset.running!==(state===null?'unknown':String(state))||
      !!pump.querySelector('.pump-spin')!==(state===true)||!!c.shadowRoot.querySelector('[data-flow-circuit="'+(i+1)+'"]')!==(state===true))throw Error('TECH data loss/recovery '+id);
  };
- for(const valvePump of [null,undefined,'unknown','on','off',true,false,'',-1,2,'1.0',{},[]]){
+ for(const valvePump of [null,undefined,'unknown','unavailable','ON','OFF','false',true,false,'',-1,2,'1.0',{},[]]){
   h.states[id]={state:'50',attributes:{valvePump}};check(null);
  }
  h.states[id]={state:'50',attributes:{}};check(null);
@@ -169,6 +170,8 @@ for(const [i,id] of ids.entries()){
  for(const state of ['unavailable','unknown']){h.states[id]={state,attributes:{valvePump:1}};check(null)}
  h.states[id]={state:'50',attributes:{valvePump:'0'}};check(false);
  h.states[id].attributes.valvePump='1';check(true);
+ h.states[id].attributes.valvePump='off';check(false);
+ h.states[id].attributes.valvePump='on';check(true);
  h.connected=false;check(null);h.connected=true;check(true);delete h.connected;
 }
 if(calls.length!==count)throw Error('Flow animation sent device command');h.states=JSON.parse(states);c.setConfig(cfg);c.hass=h;});

@@ -1,8 +1,8 @@
-# Fűtéstuning Dashboard · 0.8.3-rc.1
+# Fűtéstuning Dashboard · 0.8.3-rc.2
 
 Három meglévő Home Assistant oldal: **Főoldal → Kazánház → Helyiségek**. A HACS erőforrás továbbra is `dist/futestuning-dashboard.js`; az Otthon kártya változatlanul része a csomagnak.
 
-## 0.8.3-rc.1 – telepíthető kiadásjelölt
+## 0.8.3-rc.2 – telepíthető kiadásjelölt
 
 A csomag tartalmazza a 0.8.2 SONOFF-javításait és a közvetlen TECH-kijelzést. [Változásjegyzék](CHANGELOG.md). Az éles ellenőrzés még hátravan.
 
@@ -12,7 +12,7 @@ A csomag tartalmazza a 0.8.2 SONOFF-javításait és a közvetlen TECH-kijelzés
 | Padlófűtés | `sensor.wifi_rs_beepitett_szelep_2` | `valvePump` és a szenzor állapota százalékban |
 | Radiátor | `sensor.wifi_rs_beepitett_szelep_3` | `valvePump` |
 
-A [TECH integráció fejlesztőjének leírása](https://github.com/mariusz-ostoja-swierczynski/tech-controllers/issues/268#issuecomment-7654862553) alapján a `valvePump` a vezérlő kimenetét jelzi. Az 1 forgó jelet és mozgó nyilakat, a 0 álló jelet ad. A szám és a megfelelő „1” vagy „0” szöveg elfogadott. Hibás vagy hiányzó adatnál és jelzett kapcsolatvesztéskor nincs animáció. Csökkentett mozgásnál a feliratból olvasható ki az állapot. A szelep 0–100% között 0–90°-ot fordul, adathiánynál a mutató eltűnik és gondolatjel jelenik meg.
+A [TECH integráció fejlesztőjének leírása](https://github.com/mariusz-ostoja-swierczynski/tech-controllers/issues/268#issuecomment-7654862553) alapján a `valvePump` a vezérlő kimenetét jelzi. A TECH 3.1.0 integráció által küldött `on` forgó jelet és mozgó nyilakat, az `off` álló jelet ad. A számmal vagy szöveggel megadott 1 és 0 is elfogadott. Hibás vagy hiányzó adatnál és jelzett kapcsolatvesztéskor nincs animáció. Csökkentett mozgásnál a feliratból olvasható ki az állapot. A szelep 0–100% között 0–90°-ot fordul, adathiánynál a mutató eltűnik és gondolatjel jelenik meg.
 
 A hőigény és a működés körönként párosul. Hőigény nélkül a csempe szürke, igény és bekapcsolt kimenet esetén piros, igény és kikapcsolt kimenet esetén zöld. Ismeretlen igénynél vagy igény mellett hiányzó visszajelzésnél szaggatott keret jelzi az adathiányt. A TRV saját igénye számít. Az emeleti fürdő és Hanna háló külön megadott helyi igényjel hiányában a radiátorkör közös igényét használja. A nappali két ága külön körjelzést kap. Ezek a közös jelek nem igazolják az egyes helyiségek hőleadását. A hozzáépítés külön teljesítménymérése változatlan.
 
@@ -59,7 +59,7 @@ Kültéri forrás (fejléc és diagnosztika): explicit `outdoor_entity`, enélk�
 ## Frissítés a meglévő HA-ban
 
 1. Teljes HA-mentés, a működő dashboard konfigurációjának és a jelenlegi csomagoknak külön mentése.
-2. A kiadásjelölt kipróbálásához a kiválasztott commitból **csak** a `dist/futestuning-dashboard.js` fájlt másoljuk `/config/www/futestuning-dashboard.js` néven a HA-ba. Jegyezzük fel az eredeti erőforrás URL-jét, majd a meglévő JavaScript-modul URL-jét ideiglenesen cseréljük `/local/futestuning-dashboard.js?v=0.8.3-rc.1` értékre. Ne töltsük be kétszer a kártyát. Frissítsük a böngésző gyorsítótárát, ellenőrizzük a **0.8.3-rc.1** fejlécet. Visszaállításhoz állítsuk vissza az eredeti URL-t és töltsük újra az oldalt. HACS-ból akkor frissítsünk, ha a kívánt változat ott már elérhető.
+2. A kiadásjelölt kipróbálásához a kiválasztott commitból **csak** a `dist/futestuning-dashboard.js` fájlt másoljuk `/config/www/futestuning-dashboard.js` néven a HA-ba. Jegyezzük fel az eredeti erőforrás URL-jét, majd a meglévő JavaScript-modul URL-jét ideiglenesen cseréljük `/local/futestuning-dashboard.js?v=0.8.3-rc.2` értékre. Ne töltsük be kétszer a kártyát. Frissítsük a böngésző gyorsítótárát, ellenőrizzük a **0.8.3-rc.2** fejlécet. Visszaállításhoz állítsuk vissza az eredeti URL-t és töltsük újra az oldalt. HACS-ból akkor frissítsünk, ha a kívánt változat ott már elérhető.
 3. Csak a már meglévő Fűtéstuning dashboardot módosítsuk. Az `examples/dashboard.yaml` a sorrend és a kártyák referenciája; más dashboardot nem kell létrehozni vagy felülírni.
 4. Ehhez a TECH-frissítéshez nincs új YAML vagy segédérték. Első telepítéskor a szükséges csomagokat a meglévő `homeassistant: packages:` include alá, ütközésmentesen illesszük. Konfigurációellenőrzés után a megfelelő újratöltés/újraindítás. Meglévő segédértékeket ne töröljünk.
 5. Az érzékelők, klímaprogramok és TECH-scriptek élő állapotát, valamint a Recorder válaszát ellenőrizzük. Az alábbi automatikus tesztek nem bizonyítják a fizikai rendszer működését.

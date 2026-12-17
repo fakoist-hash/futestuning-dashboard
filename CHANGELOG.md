@@ -1,5 +1,9 @@
 # Változásjegyzék
 
+## 0.8.3-rc.2
+
+- Mindhárom TECH-kör felismeri a Home Assistant `valvePump` attribútumának `on` és `off` értékeit. A numerikus és szöveges 0/1 továbbra is működik. Hiányzó és érvénytelen jel esetén a kijelzés „Nincs adat” marad.
+
 ## 0.8.3-rc.1
 
 - A három fő TECH-kör szivattyúgrafikája és áramlási nyilai a saját `valvePump` jelüket követik. Megszűnt a hőmérsékletalapú becslés. Az export tartalmazza az attribútumot.
