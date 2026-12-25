@@ -17,14 +17,14 @@ A 0.7.0 a korábbi külön TECH diagnosztikai fejlesztést a jelenlegi dashboard
 - TECH hőmérők: `sensor.wifi_rs_beepitett_szelep_{1,2,3}_homerseklet`.
 - TECH engedélyezés: `switch.wifi_rs_futeskor_{1,2,3}_szelep_aktiv`.
 
-A történeti entitásmentés nem aktuális eszközállapot. A MINI-D hőigény/engedély, a TECH „Szelep aktív” konfiguráció; egyik sem motor-visszajelzés. A három valódi szivattyúrelé-entitás nincs igazolva. Nincs mért hőenergia, ezért energiahatásfok, tényleges üzemóra és valódi szivattyúindulásszám nem állítható.
+A történeti entitásmentés nem aktuális eszközállapot. A MINI-D hőigény/engedély, a TECH „Szelep aktív” konfiguráció; egyik sem motor-visszajelzés. A 0.8.3-rc.1 a három beépített szelep (`sensor.wifi_rs_beepitett_szelep_{1,2,3}`) `valvePump` attribútumát mutatja pillanatnyi TECH kimenetként. A történeti MINI-D adatok továbbra is hőigényt jeleznek. Nincs mért hőenergia, ezért energiahatásfok, tényleges üzemóra és valódi szivattyúindulásszám nem állítható.
 
 ## Éles ellenőrzés még szükséges
 
 1. Élő teljes HA backup, működő dashboard export és csomagmentés.
 2. Entitáslétezés, mértékegységek, állapotforrások és Recorder-lefedettség.
 3. Időjárási forrás földrajzi helye: Tokodaltáró. A korábban talált `weather.forecast_otthon` csak forrásjelölt.
-4. A három TECH kör valódi működési visszajelzésének felmérése; nincs kitalált helyettesítő entitás.
+4. A három TECH kimenet és a 2. szelep százalékos állásának összevetése a rendszerrajzzal.
 5. Meglévő HA-csomagok ütközésmentes frissítése, natív konfigurációellenőrzés.
 6. Mindhárom oldal és mind a tíz helyiség élő visszajelzése, Gree automatizmus trace, TECH mentés-visszaállítás ellenőrzése a megfelelő üzemállapotban.
 
