@@ -1,5 +1,9 @@
 # Változásjegyzék
 
+## 0.8.3-rc.5
+
+- A Kazánház felső három információs csempéje kompakt; a magasabb rendszerrajz kapja a szabad területet. A két padlófűtéses hőleadó kígyóvonalas csőjelölést kapott. A vezérlés, érzékelők, szivattyú- és szelepvisszajelzések változatlanok.
+
 ## 0.8.3-rc.4
 
 - A főoldali TECH körök kijelzését a szivattyúkimenet határozza meg. Hiányzó MINI-D jel esetén kattintható sárga felkiáltójel. A padlófűtés hőigény nélküli működése kék Temperálás állapot. A vezérlés változatlan.
